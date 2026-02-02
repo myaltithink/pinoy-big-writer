@@ -5,7 +5,7 @@ import "./assets/fonts/ARCO.ttf";
 import App from "./App.tsx";
 
 createRoot(document.getElementById("root")!).render(
-  <StrictMode>
+  // <StrictMode>
     <App />
-  </StrictMode>
+  // {/* </StrictMode> */}
 );
