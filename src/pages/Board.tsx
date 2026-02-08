@@ -11,7 +11,7 @@ import {
 import { downloadCertificatePDF } from "../utils/pdf";
 import type { User, Achievements, AchievementCardProps } from "../types";
 import { FirestoreError } from "firebase/firestore";
-import { getUsers } from "../services/User"; // Import your Firebase functions
+import { getLeaderboard } from "../services/User"; // Import your Firebase functions
 import { allAchievementsDisplayData } from "../constants/seeder";
 import { useScreenSize } from "../layouts/ScreenSizeProvider";
 
@@ -105,22 +105,17 @@ function Board() {
     // --- Function to fetch and sort users from Firebase using your getUsers function ---
     const fetchAndSortUsers = async () => {
       try {
-        const usersData = await getUsers(); // Use your getUsers function
-
-        // Sort users by points (already done in the query)
-        const sortedUsers = [...usersData].sort(
-          (a, b) => (b.points || 0) - (a.points || 0)
-        );
+        const leaderboard = await getLeaderboard(); // Use your getUsers function
 
         // Assign ranks
-        const rankedData = sortedUsers.map((u, index) => ({
+        const rankedData = leaderboard.map((u, index) => ({
           rank: index + 1,
           username: u.username,
           points: u.points || 0,
           avatar: u.avatar || "/avatars/default.png",
         }));
 
-        setRankedUsers(rankedData.slice(0, 5)); // Show top 5
+        setRankedUsers(rankedData);
 
         // Find the current user's rank and points
         const currentUserData = rankedData.find(
@@ -132,20 +127,10 @@ function Board() {
           setCurrentUserPoints(currentUserData.points);
           setCurrentUserName(currentUserData.username);
         } else if (user) {
-          // If user is logged in but not in top 5, find their rank in the full sorted list
-          const fullUserData = rankedData.find(
-            (rankedUser) => rankedUser.username === user.username
-          );
-          if (fullUserData) {
-            setCurrentUserRank(fullUserData.rank);
-            setCurrentUserPoints(fullUserData.points);
-            setCurrentUserName(fullUserData.username);
-          } else {
-            // User might not have any points yet or something went wrong
-            setCurrentUserRank(null);
-            setCurrentUserPoints(user.points || 0);
-            setCurrentUserName(user.username);
-          }
+          // If user is logged in but not in the leaderboard, display "unranked"
+          setCurrentUserRank(null);
+          setCurrentUserPoints(0);
+          setCurrentUserName(user.username);
         }
       } catch (error) {
         console.error("Error fetching and sorting users from Firebase:", error);
@@ -388,7 +373,7 @@ function Board() {
                       {currentUserRank}
                     </div>
                   ) : (
-                    <span>-</span>
+                    <span style={{ fontFamily: "Arco" }}>unranked</span>
                   )}
                 </div>
                 <h3
