@@ -9,11 +9,11 @@ import {
   setLocalStorageItem,
 } from "../utils/localstorage";
 import { downloadCertificatePDF } from "../utils/pdf";
-import type { User, Achievements, AchievementCardProps } from "../types";
+import type { User, Achievements, AchievementCardProps, UserLeaderboard } from "../types";
 import { FirestoreError } from "firebase/firestore";
-import { getLeaderboard } from "../services/User"; // Import your Firebase functions
 import { allAchievementsDisplayData } from "../constants/seeder";
 import { useScreenSize } from "../layouts/ScreenSizeProvider";
+import { useRanking } from "../layouts/RankingProvider";
 
 type Tab = "Ranking" | "Achievements";
 
@@ -66,9 +66,7 @@ function Board() {
   const [tab, setTab] = useState<Tab>("Ranking");
   const path = useLocation().pathname;
   const navigate = useNavigate();
-  const [rankedUsers, setRankedUsers] = useState<
-    { rank: number; username: string; points: number; avatar: string }[]
-  >([]); // State to hold ranked users
+  const [rankedUsers, setRankedUsers] = useState<UserLeaderboard[]>([]); // State to hold ranked users
   const [currentUserRank, setCurrentUserRank] = useState<number | null>(null);
   const [currentUserPoints, setCurrentUserPoints] = useState<number | null>(
     null
@@ -80,6 +78,7 @@ function Board() {
   >([]);
 
   const { isMediumScreen } = useScreenSize();
+  const { readLeaderboard } = useRanking();
 
   useEffect(() => {
     const currentTab = path.substring(7);
@@ -105,7 +104,7 @@ function Board() {
     // --- Function to fetch and sort users from Firebase using your getUsers function ---
     const fetchAndSortUsers = async () => {
       try {
-        const leaderboard = await getLeaderboard(); // Use your getUsers function
+        const leaderboard = await readLeaderboard();
 
         // Assign ranks
         const rankedData = leaderboard.map((u, index) => ({

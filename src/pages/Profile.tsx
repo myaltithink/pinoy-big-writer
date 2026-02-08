@@ -13,12 +13,13 @@ import {
 import type { User, Achievements } from "../types";
 import { IoPerson } from "react-icons/io5";
 import { allAchievementsDisplayData } from "../constants/seeder";
-import { getUsers, updateUser } from "../services/User";
+import { updateUser } from "../services/User";
 import { FirestoreError } from "firebase/firestore";
 import { downloadCompletionCertificatePDF } from "../utils/pdf";
 import { IoMdDownload } from "react-icons/io";
 import { useScreenSize } from "../layouts/ScreenSizeProvider";
 import bcrypt from "bcryptjs";
+import { useRanking } from "../layouts/RankingProvider";
 
 const relevantAchievements: Achievements[] = [
   "completeAllContent",
@@ -38,6 +39,8 @@ export default function Profile() {
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
+  const { getUserRank } = useRanking();
+
   useEffect(() => {
     // Hydrate from local storage
     if (!user) {
@@ -53,22 +56,7 @@ export default function Profile() {
     const fetchAndSortUsers = async () => {
       if (user) {
         try {
-          const usersData = await getUsers();
-          // Sort by points
-          const sorted = [...usersData].sort(
-            (a, b) => (b.points || 0) - (a.points || 0)
-          );
-          // Assign ranks
-          const ranked = sorted.map((u, i) => ({
-            username: u.username,
-            points: u.points || 0,
-            rank: i + 1,
-          }));
-          // Find current user entry
-          const me = ranked.find((r) => r.username === user.username);
-          if (me) {
-            setCurrentUserRank(me.rank);
-          }
+          setCurrentUserRank(await getUserRank(user.username));
         } catch (err) {
           console.error("Error fetching users:", err);
           if (err instanceof FirestoreError) {
@@ -224,7 +212,7 @@ export default function Profile() {
                       {currentUserRank}
                     </div>
                   ) : (
-                    <span className="text-6xl">-</span>
+                    <span className="text-4xl" style={{ fontFamily: "Arco" }}>N/A</span>
                   )}
                 </div>
               </div>
@@ -452,7 +440,7 @@ export default function Profile() {
                       {currentUserRank}
                     </div>
                   ) : (
-                    <span className="text-3xl">-</span>
+                    <span className="text-3xl" style={{ fontFamily: "Arco" }}>N/A</span>
                   )}
                 </div>
               </div>

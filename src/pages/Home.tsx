@@ -14,11 +14,13 @@ import {
 import type { User } from "../types";
 import { formatRank } from "../utils/format";
 import { FirestoreError } from "firebase/firestore";
-import { getUsers, getUser } from "../services/User";
+import { getUser } from "../services/User";
 import { useScreenSize } from "../layouts/ScreenSizeProvider";
+import { useRanking } from "../layouts/RankingProvider";
 
 export default function Home() {
   const { user, setUser } = useUserStore();
+  const { readLeaderboard } = useRanking();
 
   useEffect(() => {
     if (!user) {
@@ -41,25 +43,18 @@ export default function Home() {
           return;
         }
 
-        // 2. Fetch all users to calculate ranks
-        const usersData = await getUsers();
-        const sorted = usersData
-          .map((u) => ({ username: u.username, points: u.points || 0 }))
-          .sort((a, b) => b.points - a.points);
-
-        // 3. Find the updated user's rank
-        const me = sorted.findIndex((u) => u.username === latestUser.username);
-        if (me >= 0) {
-          const newRank = me + 1;
-          const newPoints = sorted[me].points;
-
+        // 2. Get Leaderboard
+        const leaderboard = await readLeaderboard();
+        
+        // 3. Find user in leaderboard
+        const userInLeaderboard = leaderboard.find((u) => u.username == latestUser.username);
+        if (userInLeaderboard) {
+          // 4. Update app state and localStorage
           const updated: User = {
             ...latestUser,
-            ranking: newRank,
-            points: newPoints,
-          };
-
-          // 4. Update app state and localStorage
+            points: userInLeaderboard.points,
+            ranking: userInLeaderboard.rank
+          }
           setUser(updated);
           setLocalStorageItem("user", updated);
         }
@@ -122,7 +117,7 @@ export default function Home() {
               }}
             >
               <span className="text-white" style={{ fontFamily: "Arco" }}>
-                {formatRank(user?.ranking)}
+                {(user?.points == 0)? "N/A" : formatRank(user?.ranking)}
               </span>
               <FaPenToSquare className="text-[#F3B73F] text-2xl" />
             </motion.div>

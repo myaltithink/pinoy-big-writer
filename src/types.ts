@@ -42,6 +42,13 @@ export interface User {
   isLoggedIn: boolean;
 }
 
+export interface UserLeaderboard {
+  username: string,
+  rank: number,
+  points: number,
+  avatar: string
+}
+
 // Define the structure for an achievement card
 export interface AchievementCardProps {
   title: string;

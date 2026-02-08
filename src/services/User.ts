@@ -7,7 +7,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "../../firebase";
-import type { User } from "../types";
+import type { User, UserLeaderboard } from "../types";
 
 export const addUser = async (user: User) => {
   try {
@@ -32,13 +32,30 @@ export const getLeaderboard = async () => {
   const userCol = collection(db, "users");
   const q = query(userCol, where("points", "!=", 0));
   const snapshot = await getDocs(q);
-  const leaderboard: User[] = [];
+  const filtered: UserLeaderboard[] = [];
   snapshot.forEach((doc) => {
-    leaderboard.push(doc.data() as User);
+    const user = doc.data() as User;
+    filtered.push({
+      avatar: user.avatar,
+      points: user.points,
+      rank: 0,
+      username: user.username
+    });
   });
-  leaderboard.sort((a, b) => {
-    return b.points - a.points;
+  
+  // sort descending based on points
+  const leaderboard = filtered.sort((a, b) => {
+    return b.points - a.points
   })
+  // map the sorted data to include the ranking based on index
+  .map((u, i) => {
+    const rank = i + 1;
+    return {
+      ...u,
+      rank: rank
+    }
+  });
+
   return leaderboard;
 }
 

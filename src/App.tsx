@@ -29,6 +29,7 @@ import Tasks from "./pages/Tasks";
 import TrophyProvider from "./layouts/AchievementProvider";
 import PracticeHandler from "./components/PracticeHandler";
 import StockKnowledge from "./pages/StockKnowledge";
+import RankingProvider from "./layouts/RankingProvider";
 
 const App = () => {
   const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
@@ -52,289 +53,291 @@ const App = () => {
       <ScreenSizeProvider>
         <SoundProvider>
           <TrophyProvider>
-            <Routes>
-              {/* Public routes */}
-              <Route path="/" element={<Loading />} />
-              <Route path="/overview" element={<Overview />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/terms-and-conditions" element={<Terms />} />
+            <RankingProvider>
+              <Routes>
+                {/* Public routes */}
+                <Route path="/" element={<Loading />} />
+                <Route path="/overview" element={<Overview />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/terms-and-conditions" element={<Terms />} />
 
-              {/* Private routes */}
-              <Route element={<PrivateRoute />}>
-                <Route path="/home" element={<Home />} />
-                <Route path="/rules" element={<Rules/>}/>
-                <Route path="/settings" element={<Settings />} />
-                <Route path="/profile" element={<Profile />} />
-                <Route path="/task-room-entrance" element={<TaskRoomEntrance />} />
-                <Route path="/task-room" element={<TaskRoom/>} />
+                {/* Private routes */}
+                <Route element={<PrivateRoute />}>
+                  <Route path="/home" element={<Home />} />
+                  <Route path="/rules" element={<Rules/>}/>
+                  <Route path="/settings" element={<Settings />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/task-room-entrance" element={<TaskRoomEntrance />} />
+                  <Route path="/task-room" element={<TaskRoom/>} />
 
-                <Route path="/vault/:directory" element={<Vault />} />
-                <Route path="/vault/lessons/:category" element={<StockKnowledge/>}/>
+                  <Route path="/vault/:directory" element={<Vault />} />
+                  <Route path="/vault/lessons/:category" element={<StockKnowledge/>}/>
 
-                <Route path="/tasks/:category" element={<Tasks/>}/>
-                <Route path="/practice/:category" element={<Tasks isPractice/>}/>
+                  <Route path="/tasks/:category" element={<Tasks/>}/>
+                  <Route path="/practice/:category" element={<Tasks isPractice/>}/>
 
-                <Route path="/practice/:category/week/:weekNumber/lesson/:lessonNumber"
-                  element={<PracticeHandler/>}/>
+                  <Route path="/practice/:category/week/:weekNumber/lesson/:lessonNumber"
+                    element={<PracticeHandler/>}/>
 
-                  
-                {/* Content Levels */}
-                <>
-                  <Route
-                    path="/tasks/content/level-1"
-                    element={
-                      <LevelGuard
-                        topic='content'
-                        level={1}
-                        userProgress={user?.progress}
-                      >
-                        <QuizHandler
-                          category="content"
-                          backgroundClass="content-bg"
-                          levelIndex={0}
-                          questionSet={CONTENT_QUIZ.beginner}/>
-                      </LevelGuard>
-                    }
-                  />
-                  <Route
-                    path="/tasks/content/level-2"
-                    element={
-                      <LevelGuard
-                        topic='content'
-                        level={2}
-                        userProgress={user?.progress}
-                      >
-                        <QuizHandler
-                          category="content"
-                          backgroundClass="content-bg"
-                          levelIndex={1}
-                          questionSet={CONTENT_QUIZ.intermidiate}/>
-                      </LevelGuard>
-                    }
-                  />
-                  <Route
-                    path="/tasks/content/level-3"
-                    element={
-                      <LevelGuard
-                        topic='content'
-                        level={3}
-                        userProgress={user?.progress}
-                      >
-                        <QuizHandler
-                          category="content"
-                          backgroundClass="content-bg"
-                          levelIndex={2}
-                          questionSet={CONTENT_QUIZ.advance}/>
-                      </LevelGuard>
-                    }
-                  />
-                </>
-
-                {/* Grammar Levels */}
-                <>
-                  <Route
-                    path="/tasks/grammar/level-1"
-                    element={
-                      <LevelGuard
-                        topic="grammar"
-                        level={1}
-                        userProgress={user?.progress}>
+                    
+                  {/* Content Levels */}
+                  <>
+                    <Route
+                      path="/tasks/content/level-1"
+                      element={
+                        <LevelGuard
+                          topic='content'
+                          level={1}
+                          userProgress={user?.progress}
+                        >
                           <QuizHandler
-                            category="grammar"
-                            backgroundClass="grammar-bg"
+                            category="content"
+                            backgroundClass="content-bg"
                             levelIndex={0}
-                            questionSet={GRAMMAR_QUIZ.beginner}
-                          />
-                      </LevelGuard>
-                    }
-                  />
-                  <Route
-                    path="/tasks/grammar/level-2"
-                    element={
-                      <LevelGuard
-                        topic="grammar"
-                        level={2}
-                        userProgress={user?.progress}>
+                            questionSet={CONTENT_QUIZ.beginner}/>
+                        </LevelGuard>
+                      }
+                    />
+                    <Route
+                      path="/tasks/content/level-2"
+                      element={
+                        <LevelGuard
+                          topic='content'
+                          level={2}
+                          userProgress={user?.progress}
+                        >
                           <QuizHandler
-                            category="grammar"
-                            backgroundClass="grammar-bg"
+                            category="content"
+                            backgroundClass="content-bg"
                             levelIndex={1}
-                            questionSet={GRAMMAR_QUIZ.intermidiate}
-                          />
-                      </LevelGuard>
-                    }
-                  />
-                  <Route
-                    path="/tasks/grammar/level-3"
-                    element={
-                      <LevelGuard
-                        topic="grammar"
-                        level={3}
-                        userProgress={user?.progress}>
+                            questionSet={CONTENT_QUIZ.intermidiate}/>
+                        </LevelGuard>
+                      }
+                    />
+                    <Route
+                      path="/tasks/content/level-3"
+                      element={
+                        <LevelGuard
+                          topic='content'
+                          level={3}
+                          userProgress={user?.progress}
+                        >
                           <QuizHandler
-                            category="grammar"
-                            backgroundClass="grammar-bg"
+                            category="content"
+                            backgroundClass="content-bg"
                             levelIndex={2}
-                            questionSet={GRAMMAR_QUIZ.advance}
-                          />
-                      </LevelGuard>
-                    }
-                  />
-                </>
+                            questionSet={CONTENT_QUIZ.advance}/>
+                        </LevelGuard>
+                      }
+                    />
+                  </>
 
-                {/* Organization Levels */}
-                <>
-                  <Route
-                    path="/tasks/organization/level-1"
-                    element={
-                      <LevelGuard
-                        topic="organization"
-                        level={1}
-                        userProgress={user?.progress}>
-                          <QuizHandler
-                            category="organization"
-                            backgroundClass="organization-bg"
-                            levelIndex={0}
-                            questionSet={ORGANIZATION_QUIZ.beginner}/>
-                      </LevelGuard>
-                    }
-                  />
-                  <Route
-                    path="/tasks/organization/level-2"
-                    element={
-                      <LevelGuard
-                        topic="organization"
-                        level={2}
-                        userProgress={user?.progress}>
-                          <QuizHandler
-                            category="organization"
-                            backgroundClass="organization-bg"
-                            levelIndex={1}
-                            questionSet={ORGANIZATION_QUIZ.intermidiate}/>
-                      </LevelGuard>
-                    }
-                  />
-                  <Route
-                    path="/tasks/organization/level-3"
-                    element={
-                      <LevelGuard
-                        topic="organization"
-                        level={3}
-                        userProgress={user?.progress}>
-                          <QuizHandler
-                            category="organization"
-                            backgroundClass="organization-bg"
-                            levelIndex={2}
-                            questionSet={ORGANIZATION_QUIZ.advance}/>
-                      </LevelGuard>
-                    }
-                  />
-                </>
+                  {/* Grammar Levels */}
+                  <>
+                    <Route
+                      path="/tasks/grammar/level-1"
+                      element={
+                        <LevelGuard
+                          topic="grammar"
+                          level={1}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="grammar"
+                              backgroundClass="grammar-bg"
+                              levelIndex={0}
+                              questionSet={GRAMMAR_QUIZ.beginner}
+                            />
+                        </LevelGuard>
+                      }
+                    />
+                    <Route
+                      path="/tasks/grammar/level-2"
+                      element={
+                        <LevelGuard
+                          topic="grammar"
+                          level={2}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="grammar"
+                              backgroundClass="grammar-bg"
+                              levelIndex={1}
+                              questionSet={GRAMMAR_QUIZ.intermidiate}
+                            />
+                        </LevelGuard>
+                      }
+                    />
+                    <Route
+                      path="/tasks/grammar/level-3"
+                      element={
+                        <LevelGuard
+                          topic="grammar"
+                          level={3}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="grammar"
+                              backgroundClass="grammar-bg"
+                              levelIndex={2}
+                              questionSet={GRAMMAR_QUIZ.advance}
+                            />
+                        </LevelGuard>
+                      }
+                    />
+                  </>
 
-                {/* Mechanics Levels */}
-                <>
-                  <Route
-                    path="/tasks/mechanics/level-1"
-                    element={
-                      <LevelGuard
-                        topic="mechanics"
-                        level={1}
-                        userProgress={user?.progress}>
-                          <QuizHandler
-                            category="mechanics"
-                            backgroundClass="mechanics-bg"
-                            levelIndex={0}
-                            questionSet={MECHANIC_QUIZ.beginner}/>
-                      </LevelGuard>
-                    }
-                  />
-                  <Route
-                    path="/tasks/mechanics/level-2"
-                    element={
-                      <LevelGuard
-                        topic="mechanics"
-                        level={2}
-                        userProgress={user?.progress}>
-                          <QuizHandler
-                            category="mechanics"
-                            backgroundClass="mechanics-bg"
-                            levelIndex={1}
-                            questionSet={MECHANIC_QUIZ.intermidiate}/>
-                      </LevelGuard>
-                    }
-                  />
-                  <Route
-                    path="/tasks/mechanics/level-3"
-                    element={
-                      <LevelGuard
-                        topic="mechanics"
-                        level={3}
-                        userProgress={user?.progress}>
-                          <QuizHandler
-                            category="mechanics"
-                            backgroundClass="mechanics-bg"
-                            levelIndex={2}
-                            questionSet={MECHANIC_QUIZ.advance}/>
-                      </LevelGuard>
-                    }
-                  />
-                </>
+                  {/* Organization Levels */}
+                  <>
+                    <Route
+                      path="/tasks/organization/level-1"
+                      element={
+                        <LevelGuard
+                          topic="organization"
+                          level={1}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="organization"
+                              backgroundClass="organization-bg"
+                              levelIndex={0}
+                              questionSet={ORGANIZATION_QUIZ.beginner}/>
+                        </LevelGuard>
+                      }
+                    />
+                    <Route
+                      path="/tasks/organization/level-2"
+                      element={
+                        <LevelGuard
+                          topic="organization"
+                          level={2}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="organization"
+                              backgroundClass="organization-bg"
+                              levelIndex={1}
+                              questionSet={ORGANIZATION_QUIZ.intermidiate}/>
+                        </LevelGuard>
+                      }
+                    />
+                    <Route
+                      path="/tasks/organization/level-3"
+                      element={
+                        <LevelGuard
+                          topic="organization"
+                          level={3}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="organization"
+                              backgroundClass="organization-bg"
+                              levelIndex={2}
+                              questionSet={ORGANIZATION_QUIZ.advance}/>
+                        </LevelGuard>
+                      }
+                    />
+                  </>
 
-                {/* Vocabulary Levels */}
-                <>
-                  <Route
-                    path="/tasks/vocabulary/level-1"
-                    element={
-                      <LevelGuard
-                        topic="vocabulary"
-                        level={1}
-                        userProgress={user?.progress}>
-                          <QuizHandler
-                            category="vocabulary"
-                            backgroundClass="vocabulary-bg"
-                            levelIndex={0}
-                            questionSet={VOCAB_QUIZ.beginner}/>
-                      </LevelGuard>
-                    }
-                  />
-                  <Route
-                    path="/tasks/vocabulary/level-2"
-                    element={
-                      <LevelGuard
-                        topic="vocabulary"
-                        level={2}
-                        userProgress={user?.progress}>
-                          <QuizHandler
-                            category="vocabulary"
-                            backgroundClass="vocabulary-bg"
-                            levelIndex={1}
-                            questionSet={VOCAB_QUIZ.intermidiate}/>
-                      </LevelGuard>
-                    }
-                  />
-                  <Route
-                    path="/tasks/vocabulary/level-3"
-                    element={
-                      <LevelGuard
-                        topic="vocabulary"
-                        level={3}
-                        userProgress={user?.progress}>
-                          <QuizHandler
-                            category="vocabulary"
-                            backgroundClass="vocabulary-bg"
-                            levelIndex={2}
-                            questionSet={VOCAB_QUIZ.advance}/>
-                      </LevelGuard>
-                    }
-                  />
-                </>
+                  {/* Mechanics Levels */}
+                  <>
+                    <Route
+                      path="/tasks/mechanics/level-1"
+                      element={
+                        <LevelGuard
+                          topic="mechanics"
+                          level={1}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="mechanics"
+                              backgroundClass="mechanics-bg"
+                              levelIndex={0}
+                              questionSet={MECHANIC_QUIZ.beginner}/>
+                        </LevelGuard>
+                      }
+                    />
+                    <Route
+                      path="/tasks/mechanics/level-2"
+                      element={
+                        <LevelGuard
+                          topic="mechanics"
+                          level={2}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="mechanics"
+                              backgroundClass="mechanics-bg"
+                              levelIndex={1}
+                              questionSet={MECHANIC_QUIZ.intermidiate}/>
+                        </LevelGuard>
+                      }
+                    />
+                    <Route
+                      path="/tasks/mechanics/level-3"
+                      element={
+                        <LevelGuard
+                          topic="mechanics"
+                          level={3}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="mechanics"
+                              backgroundClass="mechanics-bg"
+                              levelIndex={2}
+                              questionSet={MECHANIC_QUIZ.advance}/>
+                        </LevelGuard>
+                      }
+                    />
+                  </>
 
-                <Route path="/board/*" element={<Board />} />
-              </Route>
+                  {/* Vocabulary Levels */}
+                  <>
+                    <Route
+                      path="/tasks/vocabulary/level-1"
+                      element={
+                        <LevelGuard
+                          topic="vocabulary"
+                          level={1}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="vocabulary"
+                              backgroundClass="vocabulary-bg"
+                              levelIndex={0}
+                              questionSet={VOCAB_QUIZ.beginner}/>
+                        </LevelGuard>
+                      }
+                    />
+                    <Route
+                      path="/tasks/vocabulary/level-2"
+                      element={
+                        <LevelGuard
+                          topic="vocabulary"
+                          level={2}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="vocabulary"
+                              backgroundClass="vocabulary-bg"
+                              levelIndex={1}
+                              questionSet={VOCAB_QUIZ.intermidiate}/>
+                        </LevelGuard>
+                      }
+                    />
+                    <Route
+                      path="/tasks/vocabulary/level-3"
+                      element={
+                        <LevelGuard
+                          topic="vocabulary"
+                          level={3}
+                          userProgress={user?.progress}>
+                            <QuizHandler
+                              category="vocabulary"
+                              backgroundClass="vocabulary-bg"
+                              levelIndex={2}
+                              questionSet={VOCAB_QUIZ.advance}/>
+                        </LevelGuard>
+                      }
+                    />
+                  </>
 
-              {/* 404 */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+                  <Route path="/board/*" element={<Board />} />
+                </Route>
+
+                {/* 404 */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </RankingProvider>
           </TrophyProvider>
         </SoundProvider>
       </ScreenSizeProvider>
