@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUserStore } from "../stores/useUserStore";
 import { setLocalStorageItem } from "../utils/localstorage";
@@ -8,6 +8,9 @@ import { useAuthRedirect } from "../hooks/useAuthRedirect";
 import bcrypt from "bcryptjs";
 import { FaEye, FaEyeSlash } from "react-icons/fa"; // 'fa' stands for Font Awesome
 import { Link } from "react-router-dom";
+import { db } from "../../firebase";
+import { collection, getDocs } from "firebase/firestore";
+import fs from 'fs';
 
 const avatars = [
   "/avatars/avatar1.png",
@@ -31,6 +34,61 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false); // State for password visibility
 
   useAuthRedirect();
+
+  useEffect(() => {
+    const test = async () => {
+      const users = collection(db, "users");
+      const snapshot = await getDocs(users);
+      const withAchievements = [] as string[];
+      const withoutAchievements = [] as string[];
+      const usernames = [] as string[];
+      snapshot.forEach(doc => {
+        const user = doc.data() as User;
+        const text = doc.id + "|" + user.username;
+
+        if (!usernames.includes(user.username)) {
+          usernames.push(user.username);
+        }
+
+        if (user.achievements.length != 0) {
+          withAchievements.push(text);
+          return;
+        }
+        withoutAchievements.push(text);
+      });
+      console.log(usernames);
+
+      let withAchCsv = "data:text/csv;charset=utf-8," + withAchievements.map(
+        (i) => {
+          const data = i.split("|");
+          return `${data[0]},${data[1]}\n`
+        }
+      );
+
+      let withoutAchCsv = "data:text/csv;charset=utf-8," + withoutAchievements.map(
+        (i) => {
+          const data = i.split("|");
+          return `${data[0]},${data[1]}\n`
+        }
+      );
+
+      const encodedWith = encodeURI(withAchCsv);
+      const encodedWithout = encodeURI(withoutAchCsv);
+      const link1 = document.createElement("a");
+      const link2 = document.createElement("a");
+      link1.setAttribute("href", encodedWith);
+      link1.setAttribute("download", "with_achievements.csv");
+      link2.setAttribute("href", encodedWithout);
+      link2.setAttribute("download", "without_achievements.csv");
+      document.body.appendChild(link1);
+      document.body.appendChild(link2);
+
+      link1.click();
+      link2.click();
+
+    }
+    test();
+  }, []);
 
   const handleNext = async () => {
     setErrorMessage(null); // Clear any previous errors
