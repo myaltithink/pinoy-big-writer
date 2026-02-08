@@ -28,6 +28,20 @@ export const getUsers = async () => {
   return usersList;
 };
 
+export const getLeaderboard = async () => {
+  const userCol = collection(db, "users");
+  const q = query(userCol, where("points", "!=", 0));
+  const snapshot = await getDocs(q);
+  const leaderboard: User[] = [];
+  snapshot.forEach((doc) => {
+    leaderboard.push(doc.data() as User);
+  });
+  leaderboard.sort((a, b) => {
+    return b.points - a.points;
+  })
+  return leaderboard;
+}
+
 export const getUser = async (username: string) => {
   const usersCol = collection(db, "users");
   const q = query(usersCol, where("username", "==", username));
