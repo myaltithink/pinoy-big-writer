@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUserStore } from "../stores/useUserStore";
 import { setLocalStorageItem } from "../utils/localstorage";
@@ -28,9 +28,14 @@ function Login() {
   const [isExistingUser, setIsExistingUser] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false); // State for password visibility
 
   useAuthRedirect();
+
+  useEffect(() => {
+    if (errorMessage) setStatusMessage(null);
+  }, [errorMessage])
 
   const handleNext = async () => {
     setErrorMessage(null); // Clear any previous errors
@@ -55,34 +60,43 @@ function Login() {
 
   const handleFinish = async () => {
     setErrorMessage(null); // Clear any previous errors
+    setLoading(true);
     if (step === 3) {
       if (isExistingUser) {
         // Login existing user
-        const existingUser = await getUser(username);
-        if (existingUser.isLoggedIn) {
-          setErrorMessage("Account are already logged in.");
-          return;
-        }
-        if (existingUser && password) {
-          const isPasswordCorrect = await bcrypt.compare(
-            password,
-            existingUser.password
-          );
-
-          if (isPasswordCorrect) {
-            const loggedInUser = { ...existingUser, isLoggedIn: true };
-            await updateUser(username, { isLoggedIn: true });
-            setLocalStorageItem("user", loggedInUser);
-            setUser(loggedInUser);
-            navigate("/home");
-          } else {
-            setErrorMessage("Incorrect password");
+        setStatusMessage("Authenticating...");
+        try {
+          const existingUser = await getUser(username);
+          if (existingUser.isLoggedIn) {
+            setErrorMessage("Account are already logged in.");
+            return;
           }
-        } else {
-          setErrorMessage("Please enter your password.");
+          if (existingUser && password) {
+            setStatusMessage("Validating Password...")
+            const isPasswordCorrect = await bcrypt.compare(
+              password,
+              existingUser.password
+            );
+  
+            if (isPasswordCorrect) {
+              setStatusMessage("Password Matched, Processing Account");
+              const loggedInUser = { ...existingUser, isLoggedIn: true };
+              await updateUser(username, { isLoggedIn: true });
+              setLocalStorageItem("user", loggedInUser);
+              setUser(loggedInUser);
+              navigate("/home");
+            } else {
+              setErrorMessage("Incorrect password");
+            }
+          } else {
+            setErrorMessage("Please enter your password.");
+          }
+        } catch (error) {
+          setErrorMessage("Sorry, Something went wrong");
         }
       } else {
         // Create new user
+        setStatusMessage("Validating Information...");
         if (selectedAvatar && username && password) {
           if (password.length < 4) {
             setErrorMessage("Password must be at least 4 characters long.");
@@ -107,6 +121,7 @@ function Login() {
             isLoggedIn: true,
           };
 
+          setStatusMessage("Creating Account...");
           await addUser(newUser);
           setLocalStorageItem("user", newUser);
           setUser(newUser);
@@ -116,7 +131,13 @@ function Login() {
         }
       }
     }
+    setLoading(false);
   };
+
+  const disableFinish = () => {
+    return !password || loading;
+  }
+
 
   return (
     <div className="w-dvw h-dvh p-4 flex items-center justify-center background">
@@ -241,6 +262,14 @@ function Login() {
               Terms and Conditions
             </Link>
           </p>
+          {statusMessage && !errorMessage && (
+            <p
+              className="text-white text-xl"
+              style={{ fontFamily: "Arco" }}  
+            >
+              {statusMessage}
+            </p>
+          )}
           {errorMessage && (
             <p
               className="text-[#FF6467] text-xl"
@@ -252,9 +281,9 @@ function Login() {
           <div className="mt-8">
             <button
               onClick={handleFinish}
-              className="bg-[#05DF72] text-white px-8 py-4 rounded-xl border-6 border-black text-2xl hover:scale-90"
-              disabled={!password}
-              style={{ fontFamily: "Arco" }}
+              className={`${disableFinish()? "bg-[#878787]" : "bg-[#05DF72]"} text-white px-8 py-4 rounded-xl border-6 border-black text-2xl hover:scale-90`}
+              disabled={disableFinish()}
+              style={{ fontFamily: "Arco", transitionDuration: "200ms" }}
             >
               {isExistingUser ? "Login" : "Create Account"}
             </button>
